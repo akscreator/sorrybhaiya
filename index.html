@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abhishek Bhaiya | Level Up Arcade</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;500;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --card-bg: #111111;
+            --accent: #00f2ff;
+            --text: #ffffff;
+            --danger: #ff4d4d;
+            --glow: 0 0 15px rgba(0, 242, 255, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- FIXED BALLOON OVERLAY --- */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: opacity 0.5s ease;
+        }
+
+        .balloon {
+            font-size: 8rem;
+            filter: drop-shadow(var(--glow));
+            animation: float 2.5s ease-in-out infinite;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-30px) rotate(3deg); }
+        }
+
+        /* --- Animations --- */
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 20px 5%;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at center, #111 0%, #050505 100%);
+        }
+
+        .sorry-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--accent);
+            padding: 50px;
+            border-radius: 25px;
+            max-width: 750px;
+            box-shadow: var(--glow);
+        }
+
+        h1 { font-family: 'Orbitron'; font-size: clamp(2rem, 6vw, 4rem); color: var(--accent); margin-bottom: 20px; }
+
+        .arcade { padding: 100px 5%; max-width: 1200px; margin: 0 auto; }
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 50px;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #222;
+            text-align: center;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .game-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-10px);
+            box-shadow: var(--glow);
+        }
+
+        .game-card i { font-size: 2.5rem; color: var(--accent); margin-bottom: 15px; }
+
+        /* --- Game Modal --- */
+        #game-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.98);
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #stage-container {
+            border: 4px solid var(--accent);
+            background: #000;
+            position: relative;
+            width: 400px;
+            height: 400px;
+        }
+
+        canvas { display: block; width: 100%; height: 100%; }
+        .close-game { position: absolute; top: -50px; right: 0; color: #fff; font-size: 2.5rem; cursor: pointer; }
+
+        /* --- Countdown Overlay --- */
+        #countdown-box {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Orbitron';
+            font-size: 5rem;
+            color: var(--accent);
+            z-index: 10;
+        }
+
+        .btn {
+            background: var(--accent);
+            color: #000;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-family: 'Orbitron';
+            font-weight: 900;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        footer { padding: 60px; text-align: center; border-top: 1px solid #222; margin-top: 100px; }
+    </style>
+</head>
+<body>
+
+    <div id="intro-overlay" onclick="popBalloon()">
+        <h2 style="font-family: 'Orbitron'; color: var(--accent); margin-bottom: 20px;">FOR ABHISHEK BHAIYA</h2>
+        <div class="balloon">🎈</div>
+        <p style="margin-top: 20px; color: #555;">[ CLICK TO POP ]</p>
+    </div>
+
+    <nav>
+        <div style="font-family: 'Orbitron'; color: var(--accent);">MISHRA ARCADE</div>
+    </nav>
+
+    <section class="hero">
+        <div class="sorry-card reveal" id="hero-card">
+            <h1>HAPPY BIRTHDAY!</h1>
+            <p>Sorry I'm late! Beat these 10 games as my apology punishment.</p>
+            <button class="btn" onclick="document.getElementById('arcade-sec').scrollIntoView({behavior:'smooth'})">View Games</button>
+        </div>
+    </section>
+
+    <section class="arcade" id="arcade-sec">
+        <div class="game-grid">
+            <div class="game-card reveal" onclick="launchWithCountdown('dodge')"><i class="fas fa-meteor"></i><h3>Dodge</h3></div>
+            <div class="game-card reveal" onclick="launchWithCountdown('snake')"><i class="fas fa-worm"></i><h3>Snake</h3></div>
+            <div class="game-card reveal" onclick="launchWithCountdown('aim')"><i class="fas fa-crosshairs"></i><h3>Aim</h3></div>
+            <div class="game-card reveal" onclick="launchWithCountdown('click')"><i class="fas fa-mouse"></i><h3>Clicker</h3></div>
+            <div class="game-card reveal" onclick="launchWithCountdown('flappy')"><i class="fas fa-feather"></i><h3>Flappy</h3></div>
+            <div class="game-card reveal" onclick="launchWithCountdown('space')"><i class="fas fa-shuttle-space"></i><h3>Invaders</h3></div>
+            <div class="game-card reveal" onclick="launchWithCountdown('catch')"><i class="fas fa-hand-holding-heart"></i><h3>Catcher</h3></div>
+            <div class="game-card reveal" onclick="launchWithCountdown('match')"><i class="fas fa-palette"></i><h3>Colors</h3></div>
+            <div class="game-card reveal" onclick="launchWithCountdown('memory')"><i class="fas fa-brain"></i><h3>Memory</h3></div>
+            <div class="game-card reveal" onclick="launchWithCountdown('luck')"><i class="fas fa-dice"></i><h3>Luck</h3></div>
+        </div>
+    </section>
+
+    <div id="game-modal">
+        <div id="stage-container">
+            <div id="countdown-box">3</div>
+            <span class="close-game" onclick="stopGame()">&times;</span>
+            <canvas id="gameCanvas"></canvas>
+            <div id="game-ui" style="position: absolute; bottom: -80px; width: 100%; text-align: center; font-family: 'Orbitron'; color: var(--accent);"></div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const ui = document.getElementById('game-ui');
+        const countdownBox = document.getElementById('countdown-box');
+        let active = false, score = 0, type = '', loop = null;
+
+        function popBalloon() {
+            document.getElementById('intro-overlay').style.display = 'none';
+            document.getElementById('hero-card').classList.add('active');
+            document.querySelectorAll('.reveal').forEach(el => el.classList.add('active'));
+        }
+
+        // NEW: 3s Countdown Logic
+        function launchWithCountdown(g) {
+            document.getElementById('game-modal').style.display = 'flex';
+            canvas.style.display = 'block'; // Fix for blank screen bug
+            ui.innerHTML = "";
+            countdownBox.style.display = 'flex';
+            let count = 3;
+            countdownBox.innerText = count;
+
+            let cdInterval = setInterval(() => {
+                count--;
+                if(count > 0) {
+                    countdownBox.innerText = count;
+                } else {
+                    clearInterval(cdInterval);
+                    countdownBox.style.display = 'none';
+                    initGame(g);
+                }
+            }, 800);
+        }
+
+        function initGame(g) {
+            canvas.width = 400; canvas.height = 400;
+            type = g; score = 0; active = true;
+            if(loop) cancelAnimationFrame(loop);
+            canvas.onmousemove = null; canvas.onclick = null; window.onkeydown = null;
+
+            if(g==='dodge') startDodge();
+            if(g==='snake') startSnake();
+            if(g==='aim') startAim();
+            if(g==='click') startClick();
+            if(g==='flappy') startFlappy();
+            if(g==='space') startSpace();
+            if(g==='catch') startCatch();
+            if(g==='match') startMatch();
+            if(g==='memory') startMemory();
+            if(g==='luck') startLuck();
+        }
+
+        function stopGame() { active = false; document.getElementById('game-modal').style.display='none'; cancelAnimationFrame(loop); }
+        
+        // FIXED: Retry button now uses launchWithCountdown
+        function end(m) { 
+            active = false; 
+            cancelAnimationFrame(loop); 
+            ui.innerHTML = `${m} | SCORE: ${score}<br><button class='btn' onclick="launchWithCountdown(type)">RETRY</button>`; 
+        }
+
+        // --- MINI GAMES (Fixed Display Bugs) ---
+        function startDodge() {
+            let px = 180, obs = [];
+            canvas.onmousemove = (e) => px = e.offsetX - 20;
+            function run() {
+                if(!active) return;
+                ctx.fillStyle='#000'; ctx.fillRect(0,0,400,400);
+                ctx.font="30px Arial"; ctx.fillText("🎂", px, 380);
+                if(Math.random()<0.06) obs.push({x: Math.random()*370, y:0});
+                obs.forEach((o,i)=>{
+                    o.y += 5; ctx.fillStyle='red'; ctx.fillRect(o.x, o.y, 25, 25);
+                    if(o.y > 350 && o.x > px && o.x < px + 40) return end("HIT!");
+                    if(o.y > 400) { obs.splice(i,1); score++; ui.innerHTML="SCORE: "+score; }
+                });
+                loop = requestAnimationFrame(run);
+            } run();
+        }
+
+        function startSnake() {
+            let s=[{x:10,y:10}], d={x:1,y:0}, f={x:15,y:15}, tick=0;
+            window.onkeydown=(e)=>{
+                if(e.key=='ArrowUp'&&d.y==0)d={x:0,y:-1};if(e.key=='ArrowDown'&&d.y==0)d={x:0,y:1};
+                if(e.key=='ArrowLeft'&&d.x==0)d={x:-1,y:0};if(e.key=='ArrowRight'&&d.x==0)d={x:1,y:0};
+            };
+            function run() {
+                if(!active) return;
+                if(++tick < 8) { loop=requestAnimationFrame(run); return; } tick=0;
+                let h = {x:s[0].x+d.x, y:s[0].y+d.y};
+                if(h.x<0||h.x>19||h.y<0||h.y>19) return end("CRASH!");
+                s.unshift(h);
+                if(h.x==f.x&&h.y==f.y){score++; f={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)}; ui.innerHTML="SCORE: "+score;} else s.pop();
+                ctx.fillStyle='#000'; ctx.fillRect(0,0,400,400);
+                ctx.fillStyle='lime'; s.forEach(p=>ctx.fillRect(p.x*20,p.y*20,18,18));
+                ctx.fillText("🎁", f.x*20, f.y*20+15);
+                loop = requestAnimationFrame(run);
+            } run();
+        }
+
+        function startAim() {
+            let tar = [];
+            canvas.onclick = (e) => {
+                tar.forEach((t,i)=>{ if(Math.hypot(t.x-e.offsetX, t.y-e.offsetY)<25){tar.splice(i,1); score++; ui.innerHTML="SCORE: "+score;}});
+            };
+            function run() {
+                if(!active) return;
+                ctx.fillStyle='#000'; ctx.fillRect(0,0,400,400);
+                if(Math.random()<0.04) tar.push({x:Math.random()*350+25, y:Math.random()*350+25, l:80});
+                tar.forEach((t,i)=>{ t.l--; ctx.fillText("🎯", t.x-10, t.y+10); if(t.l<=0) end("MISSED!"); });
+                loop = requestAnimationFrame(run);
+            } run();
+        }
+
+        function startClick() {
+            canvas.style.display='none';
+            ui.innerHTML = `CLICK 50 TIMES! <h1 id='cVal'>0</h1> <button class='btn' onclick='score++; document.getElementById("cVal").innerText=score; if(score>=50)end("FORGIVEN!");'>CLICK</button>`;
+        }
+
+        function startFlappy() {
+            let by=200, bv=0, pipes=[], pt=0;
+            canvas.onclick = () => bv = -6;
+            function run() {
+                if(!active) return;
+                bv += 0.3; by += bv;
+                ctx.fillStyle='#000'; ctx.fillRect(0,0,400,400);
+                ctx.fillText("🐤", 50, by);
+                if(pt++ % 90 == 0) pipes.push({x:400, h:Math.random()*150+50});
+                pipes.forEach((p,i)=>{
+                    p.x -= 4; ctx.fillStyle='#00f2ff'; ctx.fillRect(p.x, 0, 40, p.h); ctx.fillRect(p.x, p.h+100, 40, 400);
+                    if(p.x<80 && p.x>20 && (by<p.h || by>p.h+90)) end("OUCH!");
+                    if(p.x==32) { score++; ui.innerHTML="SCORE: "+score; }
+                });
+                if(by>400 || by<0) end("GONE!");
+                loop = requestAnimationFrame(run);
+            } run();
+        }
+
+        function startSpace() {
+            let px=180, b=[], a=[];
+            canvas.onmousemove=(e)=>px=e.offsetX-20;
+            canvas.onclick=()=>b.push({x:px+15, y:370});
+            for(let i=0; i<6; i++) a.push({x:i*60+40, y:40});
+            function run() {
+                if(!active) return;
+                ctx.fillStyle='#000'; ctx.fillRect(0,0,400,400);
+                ctx.fillText("🚀", px, 390);
+                b.forEach((u,i)=>{ u.y-=6; ctx.fillStyle='#fff'; ctx.fillRect(u.x,u.y,4,10); });
+                a.forEach((v,ai)=>{
+                    ctx.fillText("👾", v.x, v.y);
+                    b.forEach((u,bi)=>{
+                        if(Math.hypot(v.x-u.x, v.y-u.y)<25){ a.splice(ai,1); b.splice(bi,1); score++; ui.innerHTML="SCORE: "+score; }
+                    });
+                });
+                if(a.length==0) end("HERO!");
+                loop = requestAnimationFrame(run);
+            } run();
+        }
+
+        function startCatch() {
+            let px=170, it=[];
+            canvas.onmousemove=(e)=>px=e.offsetX-30;
+            function run() {
+                if(!active) return;
+                ctx.fillStyle='#000'; ctx.fillRect(0,0,400,400);
+                ctx.fillStyle='#00f2ff'; ctx.fillRect(px, 380, 60, 10);
+                if(Math.random()<0.05) it.push({x:Math.random()*370, y:0});
+                it.forEach((o,i)=>{
+                    o.y+=4; ctx.fillText("❤️", o.x, o.y);
+                    if(o.y>370 && o.x>px && o.x<px+60){ it.splice(i,1); score++; ui.innerHTML="SCORE: "+score; }
+                    else if(o.y>400) end("DROPPED!");
+                });
+                loop = requestAnimationFrame(run);
+            } run();
+        }
+
+        function startMatch() {
+            canvas.style.display='none';
+            const colors = ['RED', 'BLUE', 'CYAN', 'GREEN'];
+            const target = colors[Math.floor(Math.random()*4)];
+            ui.innerHTML = `FIND: <h2 style='color:var(--accent)'>${target}</h2><br>`;
+            colors.forEach(c => {
+                const b = document.createElement('button'); b.className='btn'; b.style.background=c.toLowerCase();
+                b.onclick=()=>{ if(c==target){ score++; if(score>4) end("MASTER"); else startMatch(); } else end("WRONG"); };
+                ui.appendChild(b);
+            });
+        }
+
+        function startMemory() {
+            canvas.style.display='none';
+            const list=['🎮','🎮','🔥','🔥','💻','💻','💎','💎'].sort(()=>Math.random()-0.5);
+            ui.innerHTML="<div style='display:grid;grid-template-columns:repeat(4,1fr);gap:8px'></div>";
+            let flipped=[];
+            list.forEach(icon=>{
+                const b = document.createElement('button'); b.className='btn'; b.innerText='?';
+                b.onclick=()=>{
+                    if(flipped.length<2 && b.innerText=='?'){ b.innerText=icon; flipped.push(b);
+                    if(flipped.length==2){ if(flipped[0].innerText==flipped[1].innerText){score++; flipped=[]; if(score==4)end("GENIUS");}
+                    else setTimeout(()=>{flipped[0].innerText='?'; flipped[1].innerText='?'; flipped=[];},400); }}
+                };
+                ui.children[0].appendChild(b);
+            });
+        }
+
+        function startLuck() {
+            canvas.style.display='none'; let v=Math.floor(Math.random()*10);
+            function render(){ ui.innerHTML=`NUM: ${v}<br><button class='btn' onclick='guessLuck(true)'>HIGH</button> <button class='btn' onclick='guessLuck(false)'>LOW</button>`; }
+            window.guessLuck=(h)=>{
+                let n=Math.floor(Math.random()*10);
+                if((h && n>=v)||(!h && n<=v)){ score++; v=n; if(score>5)end("LUCKY!"); else render(); } else end("NOPE ("+n+")");
+            }; render();
+        }
+
+    </script>
+</body>
+</html>
